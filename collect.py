@@ -49,6 +49,21 @@ def save(ts):
         tot, av = int(x["CELL_CNT"]), int(x["CURRENT_CNT"])
         st = "정상" if x.get("OPEN_YN") == "Y" and 0 <= av <= tot else "통신이상"
         rows.append([stamp, lot, name, x["LAT"], x["LNG"], tot, av, round(1 - av / tot, 3) if tot else "", "portal", st, pid, x["PARKING_NM"], "gha"])
+    logline = f"{kst():%Y-%m-%d %H:%M:%S} {stamp} {len(rows)}행" + (f" | 실패 {err}" if err else "") + "\n"
+    print(stamp, "ok" if not err else err, flush=True)
+    # 원격이 앞서 있으면 덮어쓰지 않고: 원격 최신으로 맞춘 뒤 이번 칸 행만 다시 붙여 커밋 (기존 행은 절대 안 지움)
+    for _ in range(5):
+        sync()
+        append_rows(ts, rows, logline)
+        git("add", "data"); git("commit", "-q", "-m", f"data {stamp}")
+        if git("push", "-q").returncode == 0: return
+        time.sleep(5)
+    print("push 실패", stamp, flush=True)
+
+def sync():
+    git("fetch", "-q", "origin", "main"); git("reset", "-q", "--hard", "origin/main")
+
+def append_rows(ts, rows, logline):
     os.makedirs("data", exist_ok=True)
     fn = f"data/raw_{ts:%Y%m%d}.csv"
     new = not os.path.exists(fn)
@@ -56,14 +71,7 @@ def save(ts):
         w = csv.writer(f)
         if new: w.writerow(HEADER)
         w.writerows(rows)
-    with open("data/collect_log.txt", "a", encoding="utf-8") as f:
-        f.write(f"{kst():%Y-%m-%d %H:%M:%S} {stamp} {len(rows)}행" + (f" | 실패 {err}" if err else "") + "\n")
-    print(stamp, "ok" if not err else err, flush=True)
-    git("add", "data")
-    git("commit", "-q", "-m", f"data {stamp}")
-    for _ in range(3):
-        if git("push", "-q").returncode == 0: return
-        git("pull", "-q", "--rebase", "-X", "theirs")
+    with open("data/collect_log.txt", "a", encoding="utf-8") as f: f.write(logline)
 
 def done_slots():
     s = set()
@@ -74,6 +82,7 @@ def done_slots():
     return s
 
 start = time.time()
+sync()  # 대기열에 오래 있던 실행도 시작 시 원격 최신 상태에서 출발
 done = done_slots()
 while time.time() - start < MAX_MIN * 60:
     now = kst()
