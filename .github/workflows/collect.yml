@@ -11,6 +11,7 @@ concurrency:
 
 permissions:
   contents: write
+  actions: write   # 끝날 때 다음 실행을 스스로 예약(cron이 늦거나 안 돌 때 대비)
 
 jobs:
   collect:
@@ -26,3 +27,10 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           python collect.py
+      - name: queue next run (기간 안이면)
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          now=$(TZ=Asia/Seoul date +%Y%m%d%H%M)
+          if [ "$now" -lt 202612050000 ]; then gh workflow run collect.yml --ref main -R "$GITHUB_REPOSITORY"; fi
