@@ -475,3 +475,4 @@
 2026-12-04 17:20:34 2026-12-04 17:20 6행 | 실패 URLError: <urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: certificate has expired (_ssl.c:1018)>
 2026-12-04 17:30:34 2026-12-04 17:30 6행 | 실패 URLError: <urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: certificate has expired (_ssl.c:1018)>
 2026-12-04 17:40:35 2026-12-04 17:40 6행 | 실패 URLError: <urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: certificate has expired (_ssl.c:1018)>
+2026-12-04 17:50:34 2026-12-04 17:50 6행 | 실패 URLError: <urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: certificate has expired (_ssl.c:1018)>
